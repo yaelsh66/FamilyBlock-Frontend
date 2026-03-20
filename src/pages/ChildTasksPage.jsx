@@ -1,5 +1,5 @@
 // src/pages/ChildTasksPage.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { DragDropContext, Droppable } from '@hello-pangea/dnd';
 import { useAuth } from '../context/AuthContext';
 import TaskDraggable from '../components/TaskDraggable';
@@ -29,7 +29,22 @@ function ChildTasksPage() {
 
   const assignedTotal = assignedTasks.reduce((sum, task) => sum + (task.time || 0), 0);
 
+  const [taskSearchQuery, setTaskSearchQuery] = useState('');
+  const filteredAssignedTasks = useMemo(() => {
+    const q = (taskSearchQuery || '').trim().toLowerCase();
+    if (!q) return assignedTasks;
+    return assignedTasks.filter((t) =>
+      String(t?.title ?? '').toLowerCase().includes(q)
+    );
+  }, [assignedTasks, taskSearchQuery]);
 
+  const filteredAvailableTasks = useMemo(() => {
+    const q = (taskSearchQuery || '').trim().toLowerCase();
+    if (!q) return availableTasks;
+    return availableTasks.filter((t) =>
+      String(t?.title ?? '').toLowerCase().includes(q)
+    );
+  }, [availableTasks, taskSearchQuery]);
 
   const onDragEnd = async (result) => {
   const { source, destination } = result;
@@ -50,8 +65,48 @@ function ChildTasksPage() {
   const destList =
     destination.droppableId === 'assigned' ? assignedClone : availableClone;
 
-  const [movedTask] = sourceList.splice(source.index, 1);
-  destList.splice(destination.index, 0, movedTask);
+  const movedTaskId = String(result.draggableId);
+
+  // Use id-based indexing so drag works even when the visible list is filtered.
+  const sourceTaskIdx = sourceList.findIndex((t) => String(t?.id) === movedTaskId);
+  if (sourceTaskIdx < 0) return;
+
+  const [movedTask] = sourceList.splice(sourceTaskIdx, 1);
+
+  const destFilteredOriginal =
+    destination.droppableId === 'assigned'
+      ? filteredAssignedTasks
+      : filteredAvailableTasks;
+
+  // For same-list moves, `destination.index` is calculated after removing the dragged item.
+  // So we exclude it from the indexed snapshot we use to locate the destination element.
+  const destFilteredForIndex =
+    source.droppableId === destination.droppableId
+      ? destFilteredOriginal.filter((t) => String(t?.id) !== movedTaskId)
+      : destFilteredOriginal;
+
+  const clampedDestIndex = Math.min(destination.index, destFilteredForIndex.length);
+  const destTaskAtDisplayedIndex = destFilteredForIndex[clampedDestIndex];
+
+  let insertionIndex = -1;
+  if (destTaskAtDisplayedIndex?.id != null) {
+    insertionIndex = destList.findIndex(
+      (t) => String(t?.id) === String(destTaskAtDisplayedIndex.id)
+    );
+  } else if (destFilteredForIndex.length === 0) {
+    // Filter hides everything; insert at the start of the underlying list.
+    insertionIndex = 0;
+  } else if (clampedDestIndex >= destFilteredForIndex.length) {
+    // Dropped after the last visible item: insert after the last visible item.
+    const lastVisibleId = String(destFilteredForIndex[destFilteredForIndex.length - 1]?.id);
+    const lastVisibleIdx = destList.findIndex((t) => String(t?.id) === lastVisibleId);
+    insertionIndex = lastVisibleIdx >= 0 ? lastVisibleIdx + 1 : destList.length;
+  } else {
+    insertionIndex = destList.length;
+  }
+
+  if (insertionIndex < 0) insertionIndex = destList.length;
+  destList.splice(insertionIndex, 0, movedTask);
 
   const newAssignedTo =
     destination.droppableId === 'assigned'
@@ -138,6 +193,17 @@ const handleCommentModalClose = () => {
         </div>
       )}
 
+      <div className="child-tasks-task-search">
+        <input
+          type="search"
+          className="child-tasks-task-search-input"
+          placeholder="Search tasks..."
+          value={taskSearchQuery}
+          onChange={(e) => setTaskSearchQuery(e.target.value)}
+          aria-label="Search tasks"
+        />
+      </div>
+
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="child-tasks-row">
           <div className="child-tasks-col">
@@ -154,15 +220,23 @@ const handleCommentModalClose = () => {
             <Droppable droppableId="assigned">
               {(provided) => (
                 <div className='task-column' ref={provided.innerRef} {...provided.droppableProps}>
-                  {assignedTasks.map((task, idx) => (
-                    <TaskDraggable
-                      key={task.id}
-                      task={task}
-                      index={idx}
-                      isAssigned={true}
-                      onComplete={handleComplete}
-                    />
-                  ))}
+                  {filteredAssignedTasks.length === 0 ? (
+                    <div className="child-tasks-empty">
+                      {taskSearchQuery.trim()
+                        ? 'No assigned tasks match your search.'
+                        : 'No assigned tasks yet.'}
+                    </div>
+                  ) : (
+                    filteredAssignedTasks.map((task, idx) => (
+                      <TaskDraggable
+                        key={task.id}
+                        task={task}
+                        index={idx}
+                        isAssigned={true}
+                        onComplete={handleComplete}
+                      />
+                    ))
+                  )}
                   {provided.placeholder}
                 </div>
               )}
@@ -174,14 +248,22 @@ const handleCommentModalClose = () => {
             <Droppable droppableId="available">
               {(provided) => (
                 <div className='task-column' ref={provided.innerRef} {...provided.droppableProps}>
-                  {availableTasks.map((task, idx) => (
-                    <TaskDraggable
-                      key={task.id}
-                      task={task}
-                      index={idx}
-                      isAssigned={false}
-                    />
-                  ))}
+                  {filteredAvailableTasks.length === 0 ? (
+                    <div className="child-tasks-empty">
+                      {taskSearchQuery.trim()
+                        ? 'No available tasks match your search.'
+                        : 'No available tasks yet.'}
+                    </div>
+                  ) : (
+                    filteredAvailableTasks.map((task, idx) => (
+                      <TaskDraggable
+                        key={task.id}
+                        task={task}
+                        index={idx}
+                        isAssigned={false}
+                      />
+                    ))
+                  )}
                   {provided.placeholder}
                 </div>
               )}
