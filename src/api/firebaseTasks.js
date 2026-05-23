@@ -1,15 +1,8 @@
 // src/api/firebaseTasks.js
 import axios from 'axios';
+import { backendApiUrl } from './config';
 
-const PROJECT_ID = 'family-c56e3';
-
-const BACKEND_BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api/task`;    
-
-
-const axiosInstance = axios.create({
-  baseURL: BACKEND_BASE_URL,
-  timeout: 10000,
-});
+const BACKEND_BASE_URL = backendApiUrl('/task');
 
 const authHeader = (token) => ({ Authorization: `Bearer ${token}` });
 
@@ -249,7 +242,7 @@ export const withdrawTime = async (childId, minutes, idToken) => {
 export const withdrawTimeStop = async (idToken) => {
     const url = `${BACKEND_BASE_URL}/withdraw_time_stop`;
     try{
-      const res = await axios.patch(url, {}, {
+      await axios.patch(url, {}, {
         headers: {
           Authorization: `Bearer ${idToken}`,
         }

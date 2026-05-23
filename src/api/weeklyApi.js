@@ -3,8 +3,9 @@
 // days = array of day name strings ('SUNDAY', 'MONDAY', ...), localTime = "HH:mm".
 
 import axios from 'axios';
+import { backendApiUrl } from './config';
 
-const BACKEND_BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api/weekly`;
+const BACKEND_BASE_URL = backendApiUrl('/weekly');
 
 const authHeader = (token) => ({ Authorization: `Bearer ${token}` });
 

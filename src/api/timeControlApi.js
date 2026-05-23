@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { backendApiUrl } from './config';
 
-const BACKEND_BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api/time_control`;
+const BACKEND_BASE_URL = backendApiUrl('/time_control');
 const axiosInstance = axios.create({
     baseURL: BACKEND_BASE_URL,
     timeout: 10000,

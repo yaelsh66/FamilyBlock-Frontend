@@ -1,9 +1,9 @@
 import axios from 'axios';
+import { backendApiUrl } from './config';
 
 
 
-const BACKEND_BASE_URL2 = 'http://localhost:8081/api/auth'
-const BACKEND_BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api/auth`
+const BACKEND_BASE_URL = backendApiUrl('/auth');
 
 export const getUserData = async (uid, idToken) => {
   const url = `${BACKEND_BASE_URL}/me`;

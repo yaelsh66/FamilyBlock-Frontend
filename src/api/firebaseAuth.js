@@ -1,12 +1,10 @@
 import axios from 'axios';
+import { backendApiUrl } from './config';
 
 
 const API_KEY = import.meta.env.VITE_FIREBASE_API_KEY;
 const BASE_URL = `https://identitytoolkit.googleapis.com/v1`;
-const BACKEND_BASE_URL2 = 'http://localhost:8081/api';
-const BACKEND_BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
-
-const PROJECT_ID = 'family-c56e3';
+const BACKEND_BASE_URL = backendApiUrl();
 
 // 🌐 Sign in existing user
 export const signInWithEmailAndPassword = async (email, password) => {

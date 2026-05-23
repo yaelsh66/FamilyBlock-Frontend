@@ -1,6 +1,7 @@
 import axios from 'axios';
-const BACKEND_BASE_URL2 = 'http://localhost:8081/api/device';
-const BACKEND_BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api/device`;
+import { backendApiUrl } from './config';
+
+const BACKEND_BASE_URL = backendApiUrl('/device');
 const axiosInstance = axios.create({
     baseURL: BACKEND_BASE_URL,
     timeout: 10000,
