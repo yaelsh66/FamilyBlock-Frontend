@@ -51,9 +51,8 @@ function ParentControl({ selectedChildId, children = [], initialSection = null }
               id: 2,
               name: "Minecraft",
               processName: [
-                "MinecraftLauncher.exe",
-                "Minecraft.Windows.exe",
-                "javaw.exe"
+                "Minecraft.exe",
+                "Minecraft.Windows.exe"
               ]
             },
           
