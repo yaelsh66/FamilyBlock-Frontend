@@ -154,7 +154,7 @@ function ParentControl({ selectedChildId, children = [], initialSection = null }
                 ]
               },
               {
-                id: 9,
+                id: 12,
                 name: "Sims 4",
                 processName: [
                   "TS4_x64.exe",
