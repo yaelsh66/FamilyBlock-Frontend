@@ -142,6 +142,24 @@ function ParentControl({ selectedChildId, children = [], initialSection = null }
                   "vivaldi.exe",
                   "tor.exe"
                 ]
+              },
+              {
+                id: 11,
+                name: "StarStable",
+                processName: [
+                  "StarStable.exe",
+                  "StarStableOnlineLauncher.exe",
+                  "PXStudioRuntimeMMO.exe",
+                  "SSOClient.exe"
+                ]
+              },
+              {
+                id: 9,
+                name: "Sims 4",
+                processName: [
+                  "TS4_x64.exe",
+                  "TS4.exe"
+                ]
               }
     ];
 
